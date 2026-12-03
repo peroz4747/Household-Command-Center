@@ -117,7 +117,8 @@ export default function ClimateControl() {
                 {tr("climate.err.device")}
               </Typography>
             )}
-            <Box sx={{ display: "flex", gap: 1, mt: 1.5, alignItems: "center" }}>
+            {/* Ozka kartica (tablica ležeče): izbira načina gre v svojo vrstico, da ime ni odrezano. */}
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5, alignItems: "center" }}>
               <Button variant="outlined" color="inherit" size="small" sx={{ minWidth: 36, p: 0.75 }} disabled={busy || !status.power || status.setTemperature === null} onClick={() => changeTemperature(-0.5)} aria-label={tr("climate.cooler")}>
                 −
               </Button>
@@ -127,7 +128,7 @@ export default function ClimateControl() {
               <TextField
                 select
                 size="small"
-                fullWidth
+                sx={{ flex: "1 1 150px" }}
                 disabled={busy || !status.power}
                 value={status.mode}
                 onChange={(e) => void send({ mode: e.target.value as ClimateMode })}
