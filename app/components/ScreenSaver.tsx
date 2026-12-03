@@ -238,7 +238,9 @@ export default function ScreenSaver() {
             position: "fixed",
             inset: 0,
             zIndex: (theme) => theme.zIndex.modal + 10,
-            opacity: visible || drag ? Math.max(0.35, 1 - drag / 600) : 0,
+            // Med potegom ostane neprosojen in se kot zavesa umika navzgor.
+            opacity: visible || drag ? 1 : 0,
+            boxShadow: drag ? "0 12px 40px rgba(0,0,0,0.6)" : "none",
             transform,
             transition,
             touchAction: "none",
