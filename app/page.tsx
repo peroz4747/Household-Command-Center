@@ -106,96 +106,82 @@ export default async function Home() {
         </Box>
       </Box>
 
-      {/* PAGE GRID */}
+      {/* PAGE GRID: vsaka kartica je svoj del mreže, razporeditev določajo področja (grid areas) po širini zaslona. */}
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            lg: "minmax(0, 1fr) 420px",
-          },
           gap: 3,
           alignItems: "start",
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(2, minmax(0, 1fr)) 420px",
+            xl: "repeat(3, minmax(0, 1fr)) 420px",
+          },
+          gridTemplateAreas: {
+            xs: '"top" "rooms" "shortcuts" "network" "car" "meals" "side"',
+            sm: '"top top" "rooms shortcuts" "network network" "car car" "meals meals" "side side"',
+            // Tablica ležeče / prenosnik: "Današnji fokus" le ob zgornjih karticah, spodnje gredo čez celo širino.
+            lg: '"top top side" "rooms shortcuts side" "network network network" "car car car" "meals meals meals"',
+            xl: '"top top top side" "rooms shortcuts network side" "car car car side" "meals meals meals side"',
+          },
         }}
       >
-        {/* MAIN CONTENT */}
-        <Box sx={{ minWidth: 0 }}>
-          {/* TOP ROW */}
-          <Box
-            sx={{
-              display: "grid",
-              // md (tablica ležeče, 900–1199 px): kamera in vreme pol-pol, da imata Klima in Obračun dovolj prostora.
-              gridTemplateColumns: {
-                xs: "1fr",
-                md: "1fr 1fr",
-                lg: "5fr 3fr",
-              },
-              gap: 3,
-              mb: 3,
-            }}
-          >
-            <ClientDashboard cameraZones={cameraZones} />
-
-            <Box sx={{ display: "grid", gap: 3 }}>
-              <WeatherSummary />
-              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr", xl: "1fr 1fr" }, gap: 3 }}>
-                <ClimateControl />
-                <UtilityUsage />
-              </Box>
-            </Box>
-          </Box>
-
-          {/* MIDDLE ROW */}
-          <Box
-            sx={{
-              display: "grid",
-              // Trije stolpci šele na širokih zaslonih: pod tem je "Omrežje in energija" preozka.
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "1fr 1fr",
-                xl: "1fr 1fr 1fr",
-              },
-              "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", xl: "auto" } },
-              gap: 3,
-            }}
-          >
-            <EnvironmentOverview rooms={rooms} />
-
-            <Shortcuts />
-
-            <NetworkAndEnergy
-              items={networkAndEnergyItems}
-              overline={t("home.overline")}
-              title={t("home.title")}
-              notConnected={t("common.notConnected")}
-            />
-          </Box>
-
-          {/* AVTO */}
-          <Box sx={{ mt: 3 }}>
-            <CarStatus />
-          </Box>
-
-          {/* MEAL PLANNER */}
-          <Box sx={{ mt: 3 }}>
-            <MealPlanner />
-          </Box>
-
-        </Box>
-
-        {/* RIGHT SIDEBAR */}
+        {/* TOP ROW */}
         <Box
           sx={{
-            height: {
-              xs: "auto",
-              lg: "100%",
+            gridArea: "top",
+            minWidth: 0,
+            display: "grid",
+            // md (tablica ležeče, 900–1199 px): kamera in vreme pol-pol, da imata Klima in Obračun dovolj prostora.
+            gridTemplateColumns: {
+              xs: "1fr",
+              md: "1fr 1fr",
+              lg: "5fr 3fr",
             },
-            top: 24,
-            overflow: "hidden",
+            gap: 3,
           }}
         >
-          <TravelHint />
-          <CalendarTimeline />
+          <ClientDashboard cameraZones={cameraZones} />
+
+          <Box sx={{ display: "grid", gap: 3 }}>
+            <WeatherSummary />
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr", xl: "1fr 1fr" }, gap: 3 }}>
+              <ClimateControl />
+              <UtilityUsage />
+            </Box>
+          </Box>
+        </Box>
+
+        <Box sx={{ gridArea: "rooms", minWidth: 0, alignSelf: "stretch", display: "grid" }}>
+          <EnvironmentOverview rooms={rooms} />
+        </Box>
+
+        <Box sx={{ gridArea: "shortcuts", minWidth: 0, alignSelf: "stretch", display: "grid" }}>
+          <Shortcuts />
+        </Box>
+
+        <Box sx={{ gridArea: "network", minWidth: 0, alignSelf: "stretch", display: "grid" }}>
+          <NetworkAndEnergy items={networkAndEnergyItems} overline={t("home.overline")} title={t("home.title")} notConnected={t("common.notConnected")} />
+        </Box>
+
+        <Box sx={{ gridArea: "car", minWidth: 0 }}>
+          <CarStatus />
+        </Box>
+
+        <Box sx={{ gridArea: "meals", minWidth: 0 }}>
+          <MealPlanner />
+        </Box>
+
+        {/* DESNI STOLPEC: na širših zaslonih je visok toliko kot vrstice ob njem (vsebina se po potrebi drsi),
+            zato ne raztegne mreže. */}
+        <Box sx={{ gridArea: "side", minWidth: 0, alignSelf: "stretch", position: "relative", minHeight: { lg: 400 } }}>
+          <Box sx={{ position: { xs: "static", lg: "absolute" }, inset: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+            <TravelHint />
+            <Box sx={{ flex: 1, minHeight: 0 }}>
+              <CalendarTimeline />
+            </Box>
+          </Box>
         </Box>
       </Box>
 

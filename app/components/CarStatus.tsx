@@ -333,10 +333,10 @@ export default function CarStatus() {
         <Box
           sx={{
             display: "grid",
-            // Tri stolpce le na širokih zaslonih; na tablici (tudi ležeče) bi roki dobili premalo prostora in bi se odrezali.
-            gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) minmax(0, 1fr)", xl: "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)" },
+            // Tri stolpce od lg naprej (kartica je takrat čez celo širino); ožje bi roki dobili premalo prostora.
+            gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) minmax(0, 1fr)", lg: "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)" },
             gap: 2.5,
-            "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", xl: "auto" } },
+            "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", lg: "auto" } },
           }}
         >
           {/* Lokacija */}
