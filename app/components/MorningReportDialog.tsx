@@ -8,6 +8,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import WbTwilightIcon from "@mui/icons-material/WbTwilight";
 import { useI18n } from "../i18n";
 import type { MorningReport } from "../../lib/morningReport";
+import { quoteFor } from "../../lib/quotes";
 import type { MessageKey } from "../../lib/i18n";
 
 const PARAM = "porocilo";
@@ -24,7 +25,7 @@ function Section({ icon, title, children }: { icon: string; title: string; child
 }
 
 export default function MorningReportDialog() {
-  const { t, locale } = useI18n();
+  const { t, locale, lang } = useI18n();
   const [day, setDay] = useState<string | null>(null);
   const [report, setReport] = useState<MorningReport | null>(null);
   const [error, setError] = useState<"notFound" | "error" | null>(null);
@@ -93,6 +94,16 @@ export default function MorningReportDialog() {
           {!error && !report && (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={28} />
+            </Box>
+          )}
+          {report && (
+            <Box component="figure" sx={{ m: 0, mb: 1, p: 1.5, borderRadius: 1, bgcolor: "rgba(148,163,184,0.08)" }}>
+              <Typography component="blockquote" sx={{ m: 0, fontStyle: "italic" }}>
+                „{quoteFor(report.day)[lang]}“
+              </Typography>
+              <Typography component="figcaption" variant="caption" color="text.secondary">
+                — {quoteFor(report.day).author[lang]}
+              </Typography>
             </Box>
           )}
           {report && (

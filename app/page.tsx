@@ -23,6 +23,7 @@ import LanguageSwitcher from "./components/LanguageSwitcher";
 import MorningReportDialog from "./components/MorningReportDialog";
 import NotificationSettings from "./components/NotificationSettings";
 import FullscreenButton from "./components/FullscreenButton";
+import DailyQuote from "./components/DailyQuote";
 import { translator } from "../lib/i18n";
 import { getLang } from "../lib/i18n/server";
 
@@ -83,6 +84,7 @@ export default async function Home() {
           <Typography variant="h4" sx={{ mt: 1, fontWeight: 700 }}>
             {t("header.title")}
           </Typography>
+          <DailyQuote />
         </Box>
         <Box>
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center", justifyContent: { xs: "center", md: "flex-end" } }}>
