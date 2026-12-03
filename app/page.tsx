@@ -66,7 +66,8 @@ export default async function Home() {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "30vw auto 10vw" },
+          // Tablica: naslov dobi preostali prostor, statusi in ura le toliko, kot rabijo.
+          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1fr) auto auto" },
           gap: 2,
           mb: 3,
           width: "100%",
@@ -90,7 +91,7 @@ export default async function Home() {
           </Box>
         </Box>
 
-        <Box sx={{ display: "flex", flexDirection: "column", alignItems: { xs: "center", md: "flex-end" } }}>
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: { xs: "center", md: "flex-end" }, whiteSpace: "nowrap" }}>
           <HeaderClock />
           <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
             <MorningReportDialog />
@@ -123,9 +124,11 @@ export default async function Home() {
           <Box
             sx={{
               display: "grid",
+              // md (tablica ležeče, 900–1199 px): kamera in vreme pol-pol, da imata Klima in Obračun dovolj prostora.
               gridTemplateColumns: {
                 xs: "1fr",
-                md: "5fr 3fr",
+                md: "1fr 1fr",
+                lg: "5fr 3fr",
               },
               gap: 3,
               mb: 3,
@@ -135,7 +138,7 @@ export default async function Home() {
 
             <Box sx={{ display: "grid", gap: 3 }}>
               <WeatherSummary />
-              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 3 }}>
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr", xl: "1fr 1fr" }, gap: 3 }}>
                 <ClimateControl />
                 <UtilityUsage />
               </Box>
@@ -146,10 +149,15 @@ export default async function Home() {
           <Box
             sx={{
               display: "grid",
+              // Tablica pokončno in manjši zasloni: dva stolpca, tretja kartica čez celo širino.
               gridTemplateColumns: {
                 xs: "1fr",
+                sm: "1fr 1fr",
                 md: "1fr 1fr 1fr",
+                lg: "1fr 1fr",
+                xl: "1fr 1fr 1fr",
               },
+              "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", md: "auto", lg: "1 / -1", xl: "auto" } },
               gap: 3,
             }}
           >
