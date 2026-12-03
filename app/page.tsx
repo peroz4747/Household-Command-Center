@@ -124,9 +124,10 @@ export default async function Home() {
           <Box
             sx={{
               display: "grid",
-              // Telefon in tablica (pod 1200 px): vsak odsek čez celo širino, eden pod drugim.
+              // md (tablica ležeče, 900–1199 px): kamera in vreme pol-pol, da imata Klima in Obračun dovolj prostora.
               gridTemplateColumns: {
                 xs: "1fr",
+                md: "1fr 1fr",
                 lg: "5fr 3fr",
               },
               gap: 3,
@@ -137,7 +138,7 @@ export default async function Home() {
 
             <Box sx={{ display: "grid", gap: 3 }}>
               <WeatherSummary />
-              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", xl: "1fr 1fr" }, gap: 3 }}>
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr", xl: "1fr 1fr" }, gap: 3 }}>
                 <ClimateControl />
                 <UtilityUsage />
               </Box>
@@ -148,13 +149,13 @@ export default async function Home() {
           <Box
             sx={{
               display: "grid",
-              // Telefon in tablica: čez celo širino; računalnik: dva stolpca (tretja kartica čez oba), širok zaslon: trije.
+              // Trije stolpci šele na širokih zaslonih: pod tem je "Omrežje in energija" preozka.
               gridTemplateColumns: {
                 xs: "1fr",
-                lg: "1fr 1fr",
+                sm: "1fr 1fr",
                 xl: "1fr 1fr 1fr",
               },
-              "& > :nth-of-type(3)": { gridColumn: { lg: "1 / -1", xl: "auto" } },
+              "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", xl: "auto" } },
               gap: 3,
             }}
           >
