@@ -171,7 +171,7 @@ export function PoliticsTab({ economy, profile, diplomacy }: { economy: Economy;
       </Box>
       <Box>
         <Heading>{tr("pm.p.governance")}</Heading>
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, columnGap: 4, rowGap: 1.25 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, columnGap: 4, rowGap: 1.25 }}>
           {WGI.map(([code, key]) => {
             const v = ind(profile, code);
             return (
@@ -599,7 +599,7 @@ export function MediaSection({ iso2 }: { iso2: string }) {
           {tr("pm.media.none")}
         </Typography>
       ) : (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 1.5 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
           {data.outlets.map((o, i) => (
             <Box key={o.name} sx={{ p: 1.5, borderRadius: 2, bgcolor: "rgba(148,163,184,0.06)" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.75 }}>
@@ -710,7 +710,7 @@ export function HistoryTab({ economy, profile }: { economy: Economy; profile: Co
       {(formation.length > 0 || (data?.events.length ?? 0) > 0) && (
         <Box>
           <Heading>{tr("pm.h.keyEvents")}</Heading>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 3 }}>
             {formation.length > 0 && (
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>

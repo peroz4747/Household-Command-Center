@@ -91,7 +91,7 @@ function CountryInfoSection({ iso2 }: { iso2: string }) {
       ) : !data?.intro && !data?.economy ? (
         <Typography color="text.secondary">{t("econ.info.none")}</Typography>
       ) : (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 3 }}>
           {data.intro && <InfoBlock heading={t("econ.info.about")} info={data.intro} />}
           {data.economy && <InfoBlock heading={t("econ.info.economy")} info={data.economy} />}
         </Box>
@@ -140,7 +140,7 @@ export default function CountryDialog({
   const openOther = (e: Economy) => onOpen(e, tab);
   const { t, locale } = useI18n();
   const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const [detail, setDetail] = useState<CountryDetail | null>(null);
   const [failed, setFailed] = useState(false);
   const tr = t as unknown as (k: string) => string;
@@ -254,7 +254,7 @@ export default function CountryDialog({
         {failed && <Typography color="error">{t("econ.detailError")}</Typography>}
         {!detail && !failed && <Typography color="text.secondary">{t("common.loading")}</Typography>}
         {detail && (
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 3 }}>
             <Box>
               <Typography variant="overline" color="text.secondary">
                 {t("econ.chart.quarters")}

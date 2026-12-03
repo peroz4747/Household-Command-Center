@@ -246,7 +246,7 @@ function Chart({ history, range }: { history: InternetHistory; range: Range }) {
 export default function InternetHistoryDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const [history, setHistory] = useState<InternetHistory | null>(null);
   const [range, setRange] = useState<Range>("week");
 

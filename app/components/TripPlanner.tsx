@@ -259,7 +259,7 @@ function formatDuration(min: number) {
 export default function TripPlanner({ open, onClose, car }: { open: boolean; onClose: () => void; car: TripCar }) {
   const { t, locale } = useI18n();
   const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const lang = locale.slice(0, 2);
   const carPlace = useMemo<TripPlace | null>(
     () => (car.lat !== null && car.lon !== null ? { label: car.address ?? t("trip.carLocation"), lat: car.lat, lon: car.lon } : null),

@@ -330,7 +330,7 @@ export default function CarStatus() {
           </Box>
         </Box>
 
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.1fr 1fr 1fr" }, gap: 2.5 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1.1fr 1fr 1fr" }, gap: 2.5, "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", md: "auto" } } }}>
           {/* Lokacija */}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             <Box

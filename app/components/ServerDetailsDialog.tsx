@@ -423,7 +423,7 @@ export default function ServerDetailsDialog({ open, onClose }: { open: boolean; 
           data && (
             <Stack spacing={2}>
               {/* Gauges */}
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" } }}>
+              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(4, 1fr)" } }}>
                 <Gauge
                   label="CPU"
                   percent={data.cpu.percent}

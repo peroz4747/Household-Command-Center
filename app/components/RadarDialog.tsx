@@ -130,7 +130,7 @@ function ArsoRadar() {
 export default function RadarDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
+  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const [tab, setTab] = useState(0);
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" fullScreen={fullScreen}>
