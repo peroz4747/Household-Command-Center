@@ -414,7 +414,7 @@ export default function CarStatus() {
                 color={d.fuelPercent === null ? "inherit" : d.fuelPercent < 15 ? "error" : d.fuelPercent < 30 ? "warning" : "secondary"}
                 sx={{ mt: 0.75, height: 6, borderRadius: 3, bgcolor: "rgba(148,163,184,0.15)" }}
               />
-              <FuelPrice />
+              <FuelPrice fuelPercent={d.fuelPercent} />
             </Box>
             <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.25 }}>
               {d.consumption ? (

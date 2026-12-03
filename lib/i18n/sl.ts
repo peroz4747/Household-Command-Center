@@ -1167,6 +1167,9 @@ const sl = {
   "saver.preview": "Zaženi zdaj",
   "saver.close": "Zapri",
   "saver.swipeHint": "Povleci navzgor za vrnitev",
+  "fuel.fill": "Do polnega: {liters} L ≈ {cost} €",
+  "fuel.fill.cheapest": "(najceneje {cost} €)",
+  "fuel.fill.tooltip": "Rezervoar {tank} L; poln od praznega ≈ {full} €. Ocena iz trenutnega stanja in cene v okolici.",
 } as const;
 
 export type MessageKey = keyof typeof sl;

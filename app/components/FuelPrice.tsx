@@ -6,11 +6,13 @@ import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import { useI18n } from "../i18n";
 import type { FuelData } from "../../lib/fuel";
+import { CAR_MANUAL } from "../../lib/carManual";
 
 const POLL_MS = 60 * 60_000;
 
-/** Cena bencina 95 v okolici (goriva.si) - vrstica pod rezervoarjem v kartici avta. */
-export default function FuelPrice() {
+/** Cena bencina 95 v okolici (goriva.si) - vrstica pod rezervoarjem v kartici avta.
+ *  fuelPercent: trenutno stanje rezervoarja, za izračun, koliko stane dotočiti do polnega. */
+export default function FuelPrice({ fuelPercent = null }: { fuelPercent?: number | null }) {
   const { t, locale } = useI18n();
   const [fuel, setFuel] = useState<FuelData | null>(null);
   const [below, setBelow] = useState<number | null>(null);
@@ -108,6 +110,25 @@ export default function FuelPrice() {
           </Box>
         </Box>
       </Popover>
+      {fuelPercent !== null && (() => {
+        const tank = CAR_MANUAL.tankLiters;
+        const liters = Math.max(0, tank * (1 - fuelPercent / 100));
+        const money = (n: number) => n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const cheaper = fuel.cheapest && fuel.cheapest.price < fuel.price ? fuel.cheapest.price : null;
+        return (
+          <Tooltip title={t("fuel.fill.tooltip", { tank, full: money(tank * fuel.price) })}>
+            <Typography variant="caption" sx={{ display: "block", mt: 0.25, cursor: "help" }}>
+              {t("fuel.fill", { liters: Math.round(liters), cost: money(liters * fuel.price) })}
+              {cheaper !== null && liters >= 1 && (
+                <Box component="span" sx={{ color: "text.secondary" }}>
+                  {" "}
+                  {t("fuel.fill.cheapest", { cost: money(liters * cheaper) })}
+                </Box>
+              )}
+            </Typography>
+          </Tooltip>
+        );
+      })()}
       {fuel.cheapest && (
         <Typography variant="caption" color="text.secondary" sx={{ display: "block" }} noWrap title={fuel.cheapest.address}>
           {t("fuel.cheapest", {

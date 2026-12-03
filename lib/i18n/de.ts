@@ -1167,6 +1167,9 @@ const de: Record<MessageKey, string> = {
   "saver.preview": "Jetzt starten",
   "saver.close": "Schließen",
   "saver.swipeHint": "Zum Zurückkehren nach oben wischen",
+  "fuel.fill": "Volltanken: {liters} L ≈ {cost} €",
+  "fuel.fill.cheapest": "(am günstigsten {cost} €)",
+  "fuel.fill.tooltip": "Tank {tank} L; voll ab leer ≈ {full} €. Schätzung aus aktuellem Füllstand und Preis in der Nähe.",
 };
 
 export default de;
