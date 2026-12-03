@@ -1153,6 +1153,8 @@ const en: Record<MessageKey, string> = {
   "notif.desc.fuel": "When petrol drops below the limit set in the car card.",
   "notif.desc.devicesNight": "Laptop or TV still on after 23:30.",
   "report.national": "Top 3 in Slovenia (most read on 24ur, 24 h)",
+  "fullscreen.enter": "Full screen",
+  "fullscreen.exit": "Exit full screen",
 };
 
 export default en;

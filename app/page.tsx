@@ -22,6 +22,7 @@ import CarStatus from "./components/CarStatus";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import MorningReportDialog from "./components/MorningReportDialog";
 import NotificationSettings from "./components/NotificationSettings";
+import FullscreenButton from "./components/FullscreenButton";
 import { translator } from "../lib/i18n";
 import { getLang } from "../lib/i18n/server";
 
@@ -96,6 +97,7 @@ export default async function Home() {
           <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
             <MorningReportDialog />
             <NotificationSettings />
+            <FullscreenButton />
             <Tooltip title={t("kiosk.open")}>
               <IconButton href="/kiosk" size="small" aria-label={t("kiosk.open")}>
                 <TvIcon fontSize="small" />

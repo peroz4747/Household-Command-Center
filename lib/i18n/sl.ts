@@ -1153,6 +1153,8 @@ const sl = {
   "notif.desc.fuel": "Ko je bencin pod mejo, nastavljeno pri avtu.",
   "notif.desc.devicesNight": "Prenosnik ali televizor je po 23:30 še prižgan.",
   "report.national": "Top 3 v Sloveniji (najbolj brano na 24ur, 24 h)",
+  "fullscreen.enter": "Cel zaslon",
+  "fullscreen.exit": "Zapri cel zaslon",
 } as const;
 
 export type MessageKey = keyof typeof sl;

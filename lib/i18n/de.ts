@@ -1153,6 +1153,8 @@ const de: Record<MessageKey, string> = {
   "notif.desc.fuel": "Wenn Benzin unter die in der Autokarte gesetzte Grenze fällt.",
   "notif.desc.devicesNight": "Laptop oder TV nach 23:30 noch an.",
   "report.national": "Top 3 in Slowenien (meistgelesen auf 24ur, 24 h)",
+  "fullscreen.enter": "Vollbild",
+  "fullscreen.exit": "Vollbild beenden",
 };
 
 export default de;
