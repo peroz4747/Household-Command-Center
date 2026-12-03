@@ -1155,6 +1155,18 @@ const en: Record<MessageKey, string> = {
   "report.national": "Top 3 in Slovenia (most read on 24ur, 24 h)",
   "fullscreen.enter": "Full screen",
   "fullscreen.exit": "Exit full screen",
+  "saver.open": "Screensaver",
+  "saver.title": "Screensaver",
+  "saver.help": "When the screen isn't touched for a while, the wall display with clock, weather and events appears. To return: swipe up or press ↑.",
+  "saver.enabled": "On for this device",
+  "saver.after": "Starts after",
+  "saver.minutes": "{n} min idle",
+  "saver.hour": "1 hour idle",
+  "saver.deviceOnly": "This setting applies only to this device (tablet and computer can differ).",
+  "saver.standalone": "Standalone kiosk for TV",
+  "saver.preview": "Start now",
+  "saver.close": "Close",
+  "saver.swipeHint": "Swipe up to return",
 };
 
 export default en;

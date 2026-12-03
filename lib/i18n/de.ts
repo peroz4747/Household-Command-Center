@@ -1155,6 +1155,18 @@ const de: Record<MessageKey, string> = {
   "report.national": "Top 3 in Slowenien (meistgelesen auf 24ur, 24 h)",
   "fullscreen.enter": "Vollbild",
   "fullscreen.exit": "Vollbild beenden",
+  "saver.open": "Bildschirmschoner",
+  "saver.title": "Bildschirmschoner",
+  "saver.help": "Wird der Bildschirm eine Weile nicht berührt, erscheint die Wandanzeige mit Uhr, Wetter und Terminen. Zurück: nach oben wischen oder ↑ drücken.",
+  "saver.enabled": "Auf diesem Gerät aktiv",
+  "saver.after": "Startet nach",
+  "saver.minutes": "{n} min Inaktivität",
+  "saver.hour": "1 Stunde Inaktivität",
+  "saver.deviceOnly": "Gilt nur für dieses Gerät (Tablet und Computer können sich unterscheiden).",
+  "saver.standalone": "Eigenständiger Kiosk für TV",
+  "saver.preview": "Jetzt starten",
+  "saver.close": "Schließen",
+  "saver.swipeHint": "Zum Zurückkehren nach oben wischen",
 };
 
 export default de;

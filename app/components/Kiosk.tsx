@@ -61,7 +61,8 @@ function useJson<T>(url: string, ms = REFRESH_MS): T | null {
   return data;
 }
 
-export default function Kiosk() {
+/** embedded: kiosk kot ohranjevalnik zaslona nad dashboardom (brez občasnega osveževanja strani). */
+export default function Kiosk({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, locale } = useI18n();
   const minute = useSyncExternalStore(subscribe, getMinute, () => null);
   const now = minute ? new Date(Number(minute) * 60_000) : null;
@@ -85,13 +86,13 @@ export default function Kiosk() {
     void request();
     const onVisible = () => document.visibilityState === "visible" && void request();
     document.addEventListener("visibilitychange", onVisible);
-    const reload = setTimeout(() => location.reload(), RELOAD_MS);
+    const reload = embedded ? undefined : setTimeout(() => location.reload(), RELOAD_MS);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
       clearTimeout(reload);
       void lock?.release();
     };
-  }, []);
+  }, [embedded]);
 
   const describe = (code: number) => {
     const key = `weather.code.${code}` as MessageKey;
@@ -120,6 +121,7 @@ export default function Kiosk() {
       onClick={() => night && setWakeUntil(Date.now() + 2 * 60_000)}
       sx={{
         minHeight: "100dvh",
+        height: embedded ? "100dvh" : undefined,
         bgcolor: night ? "#000" : undefined,
         background: night ? "#000" : "radial-gradient(circle at 20% 10%, #10203a 0%, #05101a 60%)",
         color: night ? "rgba(203,213,225,0.55)" : "#e2e8f0",

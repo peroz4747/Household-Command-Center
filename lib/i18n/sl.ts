@@ -1155,6 +1155,18 @@ const sl = {
   "report.national": "Top 3 v Sloveniji (najbolj brano na 24ur, 24 h)",
   "fullscreen.enter": "Cel zaslon",
   "fullscreen.exit": "Zapri cel zaslon",
+  "saver.open": "Ohranjevalnik zaslona",
+  "saver.title": "Ohranjevalnik zaslona",
+  "saver.help": "Ko se zaslona nekaj časa ne dotakneš, se prikaže stenski prikaz z uro, vremenom in dogodki. Nazaj: povleci navzgor ali pritisni tipko ↑.",
+  "saver.enabled": "Vklopljen na tej napravi",
+  "saver.after": "Vklopi se po",
+  "saver.minutes": "{n} min mirovanja",
+  "saver.hour": "1 uri mirovanja",
+  "saver.deviceOnly": "Nastavitev velja samo za to napravo (tablica in računalnik imata lahko različno).",
+  "saver.standalone": "Samostojni kiosk za TV",
+  "saver.preview": "Zaženi zdaj",
+  "saver.close": "Zapri",
+  "saver.swipeHint": "Povleci navzgor za vrnitev",
 } as const;
 
 export type MessageKey = keyof typeof sl;

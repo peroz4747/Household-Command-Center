@@ -9,8 +9,7 @@ import ClientDashboard from "./components/ClientDashboard";
 import ClimateControl from "./components/ClimateControl";
 import ServerStatus from "./components/ServerStatus";
 import ServerPower from "./components/ServerPower";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
-import TvIcon from "@mui/icons-material/Tv";
+import { Box, Typography } from "@mui/material";
 import EnvironmentOverview from "./components/EnvironmentOverview";
 import Shortcuts from "./components/Shortcuts";
 import NetworkAndEnergy from "./components/NetworkAndEnergy";
@@ -24,6 +23,7 @@ import MorningReportDialog from "./components/MorningReportDialog";
 import NotificationSettings from "./components/NotificationSettings";
 import FullscreenButton from "./components/FullscreenButton";
 import DailyQuote from "./components/DailyQuote";
+import ScreenSaver from "./components/ScreenSaver";
 import { translator } from "../lib/i18n";
 import { getLang } from "../lib/i18n/server";
 
@@ -100,11 +100,7 @@ export default async function Home() {
             <MorningReportDialog />
             <NotificationSettings />
             <FullscreenButton />
-            <Tooltip title={t("kiosk.open")}>
-              <IconButton href="/kiosk" size="small" aria-label={t("kiosk.open")}>
-                <TvIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+            <ScreenSaver />
             <LanguageSwitcher />
           </Box>
         </Box>
