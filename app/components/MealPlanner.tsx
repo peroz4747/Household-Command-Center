@@ -33,6 +33,7 @@ import { useI18n } from "../i18n";
 import { mealIdeas } from "../../lib/i18n/mealIdeas";
 import { veganTop100 } from "../../lib/i18n/veganTop100";
 import { STAPLES, stapleDishes, type Staple } from "../../lib/i18n/stapleDishes";
+import Fridge from "./Fridge";
 
 const STAPLE_EMOJI: Record<Staple, string> = {
   potato: "🥔",
@@ -242,6 +243,14 @@ export default function MealPlanner() {
             />
           )}
         </Box>
+
+        {/* Hladilnik: gumbi Hladilnik / Predlogi obrokov / + ; predlog gre z enim klikom na današnji ali jutrišnji dan. */}
+        <Fridge
+          onPlanMeal={(offset, title) => {
+            const now = new Date();
+            void save(toDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)), title);
+          }}
+        />
 
         {error && (
           <Typography variant="caption" color="error" sx={{ display: "block", mb: 1.5 }}>
