@@ -330,7 +330,15 @@ export default function CarStatus() {
           </Box>
         </Box>
 
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1.1fr 1fr 1fr" }, gap: 2.5, "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", md: "auto" } } }}>
+        <Box
+          sx={{
+            display: "grid",
+            // Tri stolpce le na širokih zaslonih; na tablici (tudi ležeče) bi roki dobili premalo prostora in bi se odrezali.
+            gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) minmax(0, 1fr)", xl: "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)" },
+            gap: 2.5,
+            "& > :nth-of-type(3)": { gridColumn: { sm: "1 / -1", xl: "auto" } },
+          }}
+        >
           {/* Lokacija */}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             <Box
