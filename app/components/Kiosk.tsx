@@ -6,6 +6,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
 import EventIcon from "@mui/icons-material/Event";
+import ScheduleIcon from "@mui/icons-material/Schedule";
 import KitchenOutlinedIcon from "@mui/icons-material/KitchenOutlined";
 import DirectionsCarIcon from "@mui/icons-material/DirectionsCar";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
@@ -266,10 +267,20 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
           display: "grid",
           gap: "2vmin",
           gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
-          // Pokončno: vse v stolpcu; ležeče: ura | vreme, urna krivulja | 4 dni, kartice, misel.
-          gridTemplateRows: "auto auto auto auto minmax(0, 1fr) auto",
-          gridTemplateAreas: [12, 12, 12, 12, 12, 12].map((_, r) => `"${Array(12).fill(["clock", "weather", "hourly", "days", "cards", "quote"][r]).join(" ")}"`).join(" "),
+          // Pokončno: ura | vreme v prvi vrsti, nato urna krivulja, 4 dni, kartice 2 × 2 in misel.
+          gridTemplateRows: "auto auto auto minmax(0, 1fr) auto",
+          gridTemplateAreas:
+            '"clock clock clock clock clock clock clock weather weather weather weather weather" ' +
+            ["hourly", "days", "cards", "quote"].map((a) => `"${Array(12).fill(a).join(" ")}"`).join(" "),
+          "--chartH": "10vmin",
+          "@media (orientation: portrait)": {
+            "& .kiosk-clock": { fontSize: "15vmin" },
+            "& .kiosk-sun": { display: "none" },
+            "& .kiosk-wglyph": { width: "11vmin", height: "11vmin" },
+            "& .kiosk-temp": { fontSize: "10vmin" },
+          },
           "@media (orientation: landscape)": {
+            "--chartH": "17vmin",
             gridTemplateRows: "auto minmax(0, 1fr) auto auto",
             gridTemplateAreas:
               '"clock clock clock clock clock clock clock weather weather weather weather weather" "hourly hourly hourly hourly hourly hourly hourly days days days days days" "cards cards cards cards cards cards cards cards cards cards cards cards" "quote quote quote quote quote quote quote quote quote quote quote quote"',
@@ -287,6 +298,7 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
           <Box sx={{ minWidth: 0 }}>
             <Typography
               suppressHydrationWarning
+              className="kiosk-clock"
               sx={{
                 fontSize: "19vmin",
                 fontWeight: 200,
@@ -311,7 +323,7 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
             </Typography>
           </Box>
           {sunrise && sunset && (
-            <Box sx={{ width: "22vmin", flexShrink: 0, pb: "0.5vmin", display: { xs: "none", sm: "block" } }}>
+            <Box className="kiosk-sun" sx={{ width: "22vmin", flexShrink: 0, pb: "0.5vmin" }}>
               <SunArc sunrise={sunrise} sunset={sunset} now={nowMs} />
               <Box sx={{ display: "flex", justifyContent: "space-between", fontSize: "1.9vmin", opacity: 0.8, mt: "0.5vmin" }}>
                 <span>↑ {clock(sunrise)}</span>
@@ -328,12 +340,16 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
         </Box>
 
         {/* Trenutno vreme */}
-        <Box sx={{ gridArea: "weather", display: "flex", alignItems: "center", justifyContent: { xs: "flex-start", sm: "flex-end" }, gap: "2.5vmin", minWidth: 0 }}>
+        <Box sx={{ gridArea: "weather", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "2.5vmin", minWidth: 0 }}>
           {weather && (
             <>
-              <WeatherGlyph code={code} night={!isDay} size="17vmin" />
+              <Box className="kiosk-wglyph" sx={{ width: "17vmin", height: "17vmin", flexShrink: 0, "& svg": { width: "100% !important", height: "100% !important" } }}>
+                <WeatherGlyph code={code} night={!isDay} size="100%" />
+              </Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: "13vmin", fontWeight: 200, lineHeight: 0.9, letterSpacing: "-0.03em" }}>{Math.round(weather.current.temperature)}°</Typography>
+                <Typography className="kiosk-temp" sx={{ fontSize: "13vmin", fontWeight: 200, lineHeight: 0.9, letterSpacing: "-0.03em" }}>
+                  {Math.round(weather.current.temperature)}°
+                </Typography>
                 <Typography sx={{ fontSize: "2.6vmin", fontWeight: 500, mt: "0.6vmin" }}>{describe(code)}</Typography>
                 <Typography sx={{ fontSize: "2vmin", opacity: 0.75 }}>
                   {[
@@ -364,7 +380,7 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
 
         {/* Urna napoved */}
         <Glass sx={{ gridArea: "hourly" }}>
-          <CardTitle icon={<span>⏱</span>}>{tr("kiosk.next12")}</CardTitle>
+          <CardTitle icon={<ScheduleIcon />}>{tr("kiosk.next12")}</CardTitle>
           <HourlyChart hours={hours} locale={locale} nowLabel={tr("kiosk.now")} />
         </Glass>
 
@@ -491,7 +507,7 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
                 <Box key={r.label} sx={{ display: "flex", alignItems: "center", gap: "1vmin", mb: "0.9vmin", minWidth: 0 }}>
                   <Box sx={{ width: "1.2vmin", height: "1.2vmin", borderRadius: "50%", flexShrink: 0, bgcolor: r.neutral ? "#94a3b8" : r.ok ? "#4ade80" : "#f87171", boxShadow: r.neutral ? "none" : `0 0 1.2vmin ${r.ok ? "#4ade80" : "#f87171"}` }} />
                   <Typography sx={{ fontSize: "2vmin", fontWeight: 600, flexShrink: 0 }}>{r.label}</Typography>
-                  <Typography noWrap sx={{ fontSize: "1.9vmin", opacity: 0.75 }}>
+                  <Typography sx={{ fontSize: "1.9vmin", opacity: 0.75, lineHeight: 1.25, minWidth: 0 }}>
                     {r.value}
                   </Typography>
                 </Box>

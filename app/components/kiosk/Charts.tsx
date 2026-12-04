@@ -64,7 +64,7 @@ export function HourlyChart({ hours, locale, nowLabel }: { hours: HourPoint[]; l
 
   return (
     <Box sx={{ position: "relative", width: "100%" }}>
-      <Box component="svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" sx={{ width: "100%", height: "13vmin", display: "block", overflow: "visible" }}>
+      <Box component="svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" sx={{ width: "100%", height: "var(--chartH, 13vmin)", display: "block", overflow: "visible" }}>
         <defs>
           <linearGradient id="tempLine" x1="0" x2="1">
             <stop offset="0" stopColor="#7dd3fc" />
