@@ -10,7 +10,6 @@ import ClimateControl from "./components/ClimateControl";
 import ServerStatus from "./components/ServerStatus";
 import ServerPower from "./components/ServerPower";
 import { Box, Typography } from "@mui/material";
-import EnvironmentOverview from "./components/EnvironmentOverview";
 import Shortcuts from "./components/Shortcuts";
 import NetworkAndEnergy from "./components/NetworkAndEnergy";
 import NewsFeed from "./components/NewsFeed";
@@ -43,13 +42,6 @@ export default async function Home() {
     { label: t("room.balcony"), active: false },
   ];
 
-  const rooms = [
-    { name: t("room.hallway"), temp: "24", status: t("room.status.ok"), color: "success" },
-    { name: t("room.kitchen"), temp: "24", status: t("room.status.idle"), color: "success" },
-    { name: t("room.livingRoom"), temp: "24", status: t("room.status.cool"), color: "success", climate: true },
-    { name: t("room.office"), temp: "24", status: t("room.status.idle"), color: "success" },
-    { name: t("room.bedroom"), temp: "24", status: t("room.status.ok"), color: "success" },
-  ];
 
   const networkAndEnergyItems = [
     { title: t("home.lights"), subtitle: t("home.lightsOff"), icon: LightbulbIcon, color: "success" },
@@ -119,11 +111,11 @@ export default async function Home() {
             xl: "repeat(3, minmax(0, 1fr)) 420px",
           },
           gridTemplateAreas: {
-            xs: '"top" "rooms" "shortcuts" "network" "car" "meals" "side"',
-            sm: '"top top" "rooms shortcuts" "network network" "car car" "meals meals" "side side"',
+            xs: '"top" "shortcuts" "network" "car" "meals" "side"',
+            sm: '"top top" "shortcuts network" "car car" "meals meals" "side side"',
             // Tablica ležeče / prenosnik: "Današnji fokus" le ob zgornjih karticah, spodnje gredo čez celo širino.
-            lg: '"top top side" "rooms shortcuts side" "network network network" "car car car" "meals meals meals"',
-            xl: '"top top top side" "rooms shortcuts network side" "car car car side" "meals meals meals side"',
+            lg: '"top top side" "shortcuts network side" "car car car" "meals meals meals"',
+            xl: '"top top top side" "shortcuts network network side" "car car car side" "meals meals meals side"',
           },
         }}
       >
@@ -151,10 +143,6 @@ export default async function Home() {
               <UtilityUsage />
             </Box>
           </Box>
-        </Box>
-
-        <Box sx={{ gridArea: "rooms", minWidth: 0, alignSelf: "stretch", display: "grid" }}>
-          <EnvironmentOverview rooms={rooms} />
         </Box>
 
         <Box sx={{ gridArea: "shortcuts", minWidth: 0, alignSelf: "stretch", display: "grid" }}>

@@ -1240,6 +1240,8 @@ const en: Record<MessageKey, string> = {
   "kiosk.home": "Home",
   "kiosk.server": "Server",
   "kiosk.offline": "down",
+  "weather.indoor": "Indoors",
+  "kiosk.acOn": "A/C on",
 };
 
 export default en;

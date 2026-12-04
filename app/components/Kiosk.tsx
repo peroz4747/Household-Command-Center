@@ -128,6 +128,7 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
   const fridge = useJson<{ items: FridgeItem[] }>("/api/fridge", 30 * 60_000);
   const server = useJson<Server>("/api/server", 5 * 60_000);
   const internet = useJson<{ online: boolean; latencyMs: number | null }>("/api/internet", 5 * 60_000);
+  const climate = useJson<{ roomTemperature: number | null; power: boolean }>("/api/climate", 5 * 60_000);
   const [wakeUntil, setWakeUntil] = useState(0);
 
   const nowMs = now?.getTime() ?? 0;
@@ -489,6 +490,12 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
           <Glass>
             <CardTitle icon={<HomeOutlinedIcon />}>{tr("kiosk.home")}</CardTitle>
             {[
+              climate?.roomTemperature != null && {
+                ok: true,
+                neutral: true,
+                label: "🏠",
+                value: `${tr("room.livingRoom")} ${climate.roomTemperature.toLocaleString(locale, { maximumFractionDigits: 1 })}°${climate.power ? ` · ${tr("kiosk.acOn")}` : ""}`,
+              },
               server && {
                 ok: server.online,
                 label: tr("kiosk.server"),

@@ -54,6 +54,19 @@ export default function WeatherSummary() {
     return text === key ? t("weather.code.unknown") : text;
   };
 
+  // Notranja temperatura: senzor klime v dnevni sobi (MELCloud), osvežimo vsakih 5 minut.
+  const [indoor, setIndoor] = useState<number | null>(null);
+  useEffect(() => {
+    const load = () =>
+      fetch("/api/climate", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => setIndoor(d && !d.error && typeof d.roomTemperature === "number" ? d.roomTemperature : null))
+        .catch(() => {});
+    void load();
+    const id = setInterval(load, 5 * 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   useEffect(() => {
     let mounted = true;
 
@@ -103,9 +116,21 @@ export default function WeatherSummary() {
           </Typography>
         ) : (
           <>
-            <Typography variant="h2" sx={{ mt: 2, fontWeight: 700 }}>
-              {weather ? `${Math.round(weather.current.temperature)}°` : "—"}
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "flex-end", gap: 3, mt: 2 }}>
+              <Typography variant="h2" sx={{ fontWeight: 700 }}>
+                {weather ? `${Math.round(weather.current.temperature)}°` : "—"}
+              </Typography>
+              {indoor !== null && (
+                <Box sx={{ pl: 3, pb: 0.75, borderLeft: "1px solid rgba(148,163,184,0.25)" }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.2 }}>
+                    🏠 {t("weather.indoor")} · {t("room.livingRoom")}
+                  </Typography>
+                  <Typography sx={{ fontSize: 30, fontWeight: 600, lineHeight: 1.15 }}>
+                    {indoor.toLocaleString(locale, { maximumFractionDigits: 1 })}°
+                  </Typography>
+                </Box>
+              )}
+            </Box>
             <Typography color="text.secondary" sx={{ mt: 1, fontSize: 14 }}>
               {weather
                 ? `${describe(weather.current.weathercode)} • ${t("weather.wind", { n: Math.round(weather.current.windspeed) })}`

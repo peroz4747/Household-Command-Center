@@ -1240,6 +1240,8 @@ const sl = {
   "kiosk.home": "Dom",
   "kiosk.server": "Strežnik",
   "kiosk.offline": "ne deluje",
+  "weather.indoor": "Notri",
+  "kiosk.acOn": "klima vklopljena",
 } as const;
 
 export type MessageKey = keyof typeof sl;
