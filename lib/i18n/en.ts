@@ -1225,6 +1225,21 @@ const en: Record<MessageKey, string> = {
   "fridge.saveN": "Add to fridge ({n})",
   "fridge.saved": "Added to fridge: {n}.",
   "fridge.saveError": "Saving failed.",
+  "kiosk.feels": "feels {n}°",
+  "kiosk.humidity": "humidity {n} %",
+  "kiosk.air": "Air",
+  "kiosk.next12": "Next 12 hours",
+  "kiosk.now": "now",
+  "kiosk.fridgeEmpty": "Empty – add items on the dashboard.",
+  "kiosk.fridgeOk": "items, nothing expiring",
+  "kiosk.expired": "expired",
+  "kiosk.inDays": "{n} d",
+  "kiosk.range": "range {km} km",
+  "kiosk.fill": "fill up ≈ €{cost} (€{price}/l)",
+  "kiosk.unlocked": "Not locked",
+  "kiosk.home": "Home",
+  "kiosk.server": "Server",
+  "kiosk.offline": "down",
 };
 
 export default en;

@@ -1225,6 +1225,21 @@ const sl = {
   "fridge.saveN": "Dodaj v hladilnik ({n})",
   "fridge.saved": "V hladilnik dodano: {n}.",
   "fridge.saveError": "Shranjevanje ni uspelo.",
+  "kiosk.feels": "občutek {n}°",
+  "kiosk.humidity": "vlaga {n} %",
+  "kiosk.air": "Zrak",
+  "kiosk.next12": "Naslednjih 12 ur",
+  "kiosk.now": "zdaj",
+  "kiosk.fridgeEmpty": "Prazen – dodaj izdelke na dashboardu.",
+  "kiosk.fridgeOk": "izdelkov, nič ne poteka",
+  "kiosk.expired": "pretečeno",
+  "kiosk.inDays": "{n} d",
+  "kiosk.range": "doseg {km} km",
+  "kiosk.fill": "do polnega ≈ {cost} € ({price} €/l)",
+  "kiosk.unlocked": "Ni zaklenjen",
+  "kiosk.home": "Dom",
+  "kiosk.server": "Strežnik",
+  "kiosk.offline": "ne deluje",
 } as const;
 
 export type MessageKey = keyof typeof sl;
