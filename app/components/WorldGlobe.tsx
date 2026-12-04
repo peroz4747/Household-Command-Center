@@ -23,7 +23,22 @@ const MINOR = "#f87171";
 const PEACE = "#334155";
 const CLAMP: Record<"growthYear" | "qoq", number> = { growthYear: 6, qoq: 1.5 };
 
-type Feature = { type: "Feature"; properties: { iso2: string; name: string }; geometry: unknown };
+type Feature = { type: "Feature"; properties: { iso2: string; name: string }; geometry: { type: string; coordinates: unknown } };
+
+/** Ali točka [lng, lat] leži v državi (GeoJSON Polygon/MultiPolygon, pravilo parnosti). */
+function contains(f: Feature, lng: number, lat: number): boolean {
+  const inRing = (ring: number[][]) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  const polys = (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates]) as number[][][][];
+  return polys.some((rings) => inRing(rings[0]) && !rings.slice(1).some(inRing));
+}
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 function mix(a: string, b: string, t: number) {
@@ -36,6 +51,8 @@ export default function WorldGlobe({ items, onSelect }: { items: Economy[]; onSe
   const t = tt as unknown as (key: string, vars?: Record<string, string | number>) => string;
   const ref = useRef<HTMLDivElement>(null);
   const globe = useRef<any>(null);
+  // Dotik na državo na zaslonih na dotik (brez sprotnega "hover" iskanja ob vsakem premiku prsta).
+  const tapSelect = useRef<(f: Feature) => void>(() => {});
   const [metric, setMetric] = useState<GlobeMetric>("gdpPerCapitaUsd");
   const [features, setFeatures] = useState<Feature[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -112,14 +129,29 @@ export default function WorldGlobe({ items, onSelect }: { items: Economy[]; onSe
     let cancelled = false;
     let ro: ResizeObserver | null = null;
     let io: IntersectionObserver | null = null;
+    let onSaver: ((e: Event) => void) | null = null;
     void Promise.all([import("globe.gl"), import("three")])
       .then(([{ default: Globe }, THREE]) => {
         if (cancelled) return;
         // Na telefonih (gostota zaslona 2–3) bi risanje v polni ločljivosti preobremenilo grafiko:
         // gostoto omejimo na 1,5, glajenje robov je potrebno le pri nizki gostoti.
+        // Na tablici je vrtenje s prstom gladko le z nižjo gostoto (1,25) in brez sprotnega iskanja države pod prstom.
         const dpr = window.devicePixelRatio || 1;
+        const touch = window.matchMedia("(pointer: coarse)").matches;
         const g = new (Globe as any)(el, { animateIn: false, rendererConfig: { antialias: dpr < 1.5, powerPreference: "high-performance" } });
-        g.renderer().setPixelRatio(Math.min(dpr, 1.5));
+        g.renderer().setPixelRatio(Math.min(dpr, touch ? 1.25 : 1.5));
+        if (touch) {
+          g.enablePointerInteraction(false);
+          let down: { x: number; y: number; t: number } | null = null;
+          el.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY, t: Date.now() }));
+          el.addEventListener("pointerup", (e) => {
+            if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10 || Date.now() - down.t > 500) return;
+            const rect = el.getBoundingClientRect();
+            const at = g.toGlobeCoords(e.clientX - rect.left, e.clientY - rect.top) as { lat: number; lng: number } | null;
+            const hit = at && features.find((f) => contains(f, at.lng, at.lat));
+            if (hit) tapSelect.current(hit);
+          });
+        }
         g.backgroundColor("rgba(0,0,0,0)")
           .showAtmosphere(true)
           .atmosphereColor("#3987e5")
@@ -148,8 +180,20 @@ export default function WorldGlobe({ items, onSelect }: { items: Economy[]; onSe
         ro = new ResizeObserver(() => g.width(el.clientWidth).height(el.clientHeight));
         ro.observe(el);
         // Ko globus ni viden, ne rišemo (sicer bi animacija ves čas obremenjevala brskalnik).
-        io = new IntersectionObserver((e) => (e.some((x) => x.isIntersecting) ? g.resumeAnimation() : g.pauseAnimation()));
+        // Ko globus ni viden ali je prikazan ohranjevalnik zaslona, ne rišemo.
+        let visible = true;
+        let saver = false;
+        const sync = () => (visible && !saver ? g.resumeAnimation() : g.pauseAnimation());
+        io = new IntersectionObserver((e) => {
+          visible = e.some((x) => x.isIntersecting);
+          sync();
+        });
         io.observe(el);
+        onSaver = (e: Event) => {
+          saver = Boolean((e as CustomEvent<{ active: boolean }>).detail?.active);
+          sync();
+        };
+        window.addEventListener("hcc:screensaver", onSaver);
         globe.current = g;
         setFeatures((f) => (f ? [...f] : f)); // sproži prvo barvanje
       })
@@ -158,6 +202,7 @@ export default function WorldGlobe({ items, onSelect }: { items: Economy[]; onSe
       cancelled = true;
       ro?.disconnect();
       io?.disconnect();
+      if (onSaver) window.removeEventListener("hcc:screensaver", onSaver);
       const g = globe.current;
       globe.current = null;
       try {
@@ -203,6 +248,10 @@ export default function WorldGlobe({ items, onSelect }: { items: Economy[]; onSe
         const e = byIso.get(f.properties.iso2);
         if (e) onSelect(e, DEFENSE.includes(metric) ? "defense" : "economy");
       });
+    tapSelect.current = (f: Feature) => {
+      const e = byIso.get(f.properties.iso2);
+      if (e) onSelect(e, DEFENSE.includes(metric) ? "defense" : "economy");
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metric, byIso, features, locale]);
 

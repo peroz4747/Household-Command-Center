@@ -88,11 +88,11 @@ function Glass({ children, sx }: { children: ReactNode; sx?: object }) {
         position: "relative",
         p: "2vmin",
         borderRadius: "2.4vmin",
-        background: "linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04))",
+        // Brez backdrop-filter: zameglitev animiranega ozadja pri vsaki sličici je bila za tablico predraga.
+        // Temnejša polprosojna podlaga da skoraj enak videz "stekla".
+        background: "linear-gradient(145deg, rgba(30,41,59,0.55), rgba(15,23,42,0.35))",
         border: "1px solid rgba(255,255,255,0.14)",
         boxShadow: "0 1vmin 4vmin rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12)",
-        backdropFilter: "blur(18px) saturate(140%)",
-        WebkitBackdropFilter: "blur(18px) saturate(140%)",
         minWidth: 0,
         overflow: "hidden",
         ...sx,

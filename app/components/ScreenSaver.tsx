@@ -133,6 +133,20 @@ export default function ScreenSaver() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, stop]);
 
+  // Ko ohranjevalnik pokriva zaslon (in se ga ne vleče), dashboard pod njim ne riše: globus se ustavi,
+  // vsebina strani je skrita. Med potegom navzgor je spet vidna.
+  useEffect(() => {
+    const covered = phase === "on" && !dragging;
+    const id = setTimeout(
+      () => {
+        document.documentElement.toggleAttribute("data-saver", covered);
+        window.dispatchEvent(new CustomEvent("hcc:screensaver", { detail: { active: covered } }));
+      },
+      covered ? ENTER_MS + 300 : 0,
+    );
+    return () => clearTimeout(id);
+  }, [phase, dragging]);
+
   useEffect(() => {
     if (!hint) return;
     const id = setTimeout(() => setHint(false), HINT_MS);
@@ -237,6 +251,8 @@ export default function ScreenSaver() {
           sx={{
             position: "fixed",
             inset: 0,
+            // Dashboard (starš) je med ohranjevalnikom skrit; ta plast mora ostati vidna.
+            visibility: "visible",
             zIndex: (theme) => theme.zIndex.modal + 10,
             // Med potegom ostane neprosojen in se kot zavesa umika navzgor.
             opacity: visible || drag ? 1 : 0,

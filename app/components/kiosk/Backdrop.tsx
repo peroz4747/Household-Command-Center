@@ -46,9 +46,10 @@ export default function Backdrop({ phase, particles, dim = false }: { phase: Pha
             width: b.size,
             height: b.size,
             borderRadius: "50%",
-            background: `radial-gradient(circle, ${b.color} 0%, transparent 65%)`,
-            opacity: dim ? 0.12 : 0.45,
-            filter: "blur(6vmax)",
+            // Mehak prehod iz samega gradienta (brez filter: blur, ki je drag pri animaciji).
+            background: `radial-gradient(circle, ${b.color} 0%, ${b.color}99 18%, ${b.color}33 42%, transparent 68%)`,
+            opacity: dim ? 0.12 : 0.42,
+            willChange: "transform",
             animation: b.anim,
             transition: "opacity 3s, background 3s",
           }}
@@ -71,7 +72,8 @@ function ParticleCanvas({ kind, dim }: { kind: Particles; dim: boolean }) {
     if (!ctx) return;
     let w = 0;
     let h = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Delci so mehki, zato zadostuje 1× ločljivost in 30 sličic na sekundo.
+    const dpr = 1;
     const resize = () => {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
@@ -82,13 +84,17 @@ function ParticleCanvas({ kind, dim }: { kind: Particles; dim: boolean }) {
     resize();
     window.addEventListener("resize", resize);
 
-    const count = kind === "stars" ? 140 : kind === "snow" ? 110 : 160;
+    const count = kind === "stars" ? 90 : kind === "snow" ? 80 : 110;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const parts = Array.from({ length: count }, () => ({ x: rnd(0, 1), y: rnd(0, 1), r: rnd(0.6, 2.4), v: rnd(0.3, 1), phase: rnd(0, Math.PI * 2) }));
     let raf = 0;
     let last = performance.now();
     const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      if (now - last < 32) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      const dt = Math.min(0.07, (now - last) / 1000);
       last = now;
       ctx.clearRect(0, 0, w, h);
       for (const p of parts) {

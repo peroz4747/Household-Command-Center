@@ -49,6 +49,7 @@ export default async function Home() {
 
   return (
     <Box
+      id="dashboard-root"
       sx={{
         minHeight: "100vh",
         px: { xs: 2, md: 4 },
