@@ -454,7 +454,7 @@ export default function Kiosk({ embedded = false }: { embedded?: boolean } = {})
           <Glass>
             <CardTitle icon={<DirectionsCarIcon />}>{CAR_MANUAL.model}</CardTitle>
             {live?.renderUrl && (
-              <Box component="img" src={live.renderUrl} alt="" sx={{ position: "absolute", right: "-3vmin", bottom: "-1vmin", width: "62%", opacity: 0.9, pointerEvents: "none", filter: "drop-shadow(0 1vmin 1.5vmin rgba(0,0,0,0.5))" }} />
+              <Box component="img" src={live.renderUrl} alt="" sx={{ position: "absolute", right: "-3vmin", bottom: "-2vmin", width: "50%", opacity: 0.85, pointerEvents: "none", filter: "drop-shadow(0 1vmin 1.5vmin rgba(0,0,0,0.5))" }} />
             )}
             <Box sx={{ position: "relative" }}>
               {live?.fuelPercent != null && (
