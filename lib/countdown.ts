@@ -42,7 +42,7 @@ async function holidays(): Promise<CountdownItem[]> {
   );
   const items = lists.flat().map((h) => ({
     id: `hol-${h.date}`,
-    title: h.localName,
+    title: h.localName.charAt(0).toLocaleUpperCase("sl") + h.localName.slice(1),
     at: h.date,
     allDay: true,
     source: "holiday" as const,
