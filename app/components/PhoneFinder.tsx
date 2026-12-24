@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import PhoneAndroidIcon from "@mui/icons-material/PhoneAndroid";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
+import StopCircleIcon from "@mui/icons-material/StopCircle";
 import { Alert, Box, CircularProgress, IconButton, Snackbar, Tooltip, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import type { PhoneStatus } from "../../lib/phoneFinder";
@@ -36,17 +37,18 @@ export default function PhoneFinder() {
 
   useEffect(() => {
     void load();
-    const id = setInterval(() => void load(), REFRESH_MS);
+    // Med zvonjenjem osvežuj pogosteje, da gumb hitro preklopi nazaj.
+    const id = setInterval(() => void load(), status?.ringingUntil ? 3_000 : REFRESH_MS);
     return () => clearInterval(id);
-  }, [load]);
+  }, [load, status?.ringingUntil]);
 
-  const ring = async () => {
+  const ring = async (action: "ring" | "stop" = "ring") => {
     setRinging(true);
     try {
-      const res = await fetch("/api/phone", { method: "POST" });
+      const res = await fetch("/api/phone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-      setMsg({ ok: true, text: t("phone.ringSent") });
+      if (action === "ring") setMsg({ ok: true, text: t("phone.ringSent") });
       void load();
     } catch (e) {
       setMsg({ ok: false, text: t("phone.ringError", { error: (e as Error).message }) });
@@ -57,7 +59,10 @@ export default function PhoneFinder() {
 
   if (!status?.configured) return null;
 
-  const label = status.home
+  const isRinging = Boolean(status.ringingUntil && status.ringingUntil > Date.now());
+  const label = isRinging
+    ? t("phone.ringing")
+    : status.home
     ? t("phone.home")
     : status.lastSeen
       ? t("phone.lastSeen", { when: ago(status.lastSeen, t) })
@@ -76,19 +81,19 @@ export default function PhoneFinder() {
           </Box>
         </Box>
         {status.canRing && (
-          <Tooltip title={t("phone.ring")}>
+          <Tooltip title={t(isRinging ? "phone.stop" : "phone.ring")}>
             <span>
               <IconButton
-                onClick={() => void ring()}
+                onClick={() => void ring(isRinging ? "stop" : "ring")}
                 disabled={ringing}
-                aria-label={t("phone.ring")}
+                aria-label={t(isRinging ? "phone.stop" : "phone.ring")}
                 color="warning"
                 sx={(theme) => ({
                   bgcolor: alpha(theme.palette.warning.main, 0.12),
                   "&:hover": { bgcolor: alpha(theme.palette.warning.main, 0.24) },
                 })}
               >
-                {ringing ? <CircularProgress size={24} color="warning" /> : <NotificationsActiveIcon />}
+                {ringing ? <CircularProgress size={24} color="warning" /> : isRinging ? <StopCircleIcon /> : <NotificationsActiveIcon />}
               </IconButton>
             </span>
           </Tooltip>

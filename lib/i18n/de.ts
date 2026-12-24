@@ -118,6 +118,8 @@ const de: Record<MessageKey, string> = {
   "phone.ring": "Telefon klingeln lassen",
   "phone.ringSent": "Das Telefon klingelt gleich (wenn ntfy und Internet verfügbar sind).",
   "phone.ringError": "Klingeln fehlgeschlagen: {error}",
+  "phone.ringing": "klingelt … (bis 2 Min.)",
+  "phone.stop": "Klingeln stoppen",
 
   "camera.overline": "Live-Kamera",
   "camera.view": "Ansicht: {name}",

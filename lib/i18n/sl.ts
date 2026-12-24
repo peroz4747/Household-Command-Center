@@ -116,8 +116,10 @@ const sl = {
   "phone.minAgo": "pred {n} min",
   "phone.hAgo": "pred {n} h",
   "phone.ring": "Zazvoni na telefonu",
-  "phone.ringSent": "Telefon bo zazvonil (če ima ntfy in internet).",
+  "phone.ringSent": "Telefon zvoni do 2 min (če ima ntfy in internet). Ustaviš ga z »Najdel sem ga« ali tukaj.",
   "phone.ringError": "Zvonjenje ni uspelo: {error}",
+  "phone.ringing": "zvoni … (do 2 min)",
+  "phone.stop": "Ustavi zvonjenje",
 
   "camera.overline": "Kamera v živo",
   "camera.view": "Pogled: {name}",

@@ -118,6 +118,8 @@ const en: Record<MessageKey, string> = {
   "phone.ring": "Ring the phone",
   "phone.ringSent": "The phone will ring (if it has ntfy and internet).",
   "phone.ringError": "Ringing failed: {error}",
+  "phone.ringing": "ringing … (up to 2 min)",
+  "phone.stop": "Stop ringing",
 
   "camera.overline": "Live camera",
   "camera.view": "{name} view",
