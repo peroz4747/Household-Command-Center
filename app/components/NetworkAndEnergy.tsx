@@ -2,6 +2,7 @@ import { Box, Card, CardContent, Typography } from "@mui/material";
 import InternetStatus from "./InternetStatus";
 import TvStatusRow from "./TvStatusRow";
 import PcPower from "./PcPower";
+import PhoneFinder from "./PhoneFinder";
 import { Dimmed, NotConnectedChip } from "./NotConnected";
 
 type Item = { title: string; subtitle: string; icon: React.ElementType; color: string };
@@ -33,6 +34,7 @@ export default function NetworkAndEnergy({
           <InternetStatus />
           <TvStatusRow />
           <PcPower />
+          <PhoneFinder />
 
           {/* Luči in klima še niso povezane z ničemer. */}
           <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 0.5, mb: -1 }}>
