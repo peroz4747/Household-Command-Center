@@ -3,6 +3,7 @@ import LightbulbIcon from "@mui/icons-material/Lightbulb";
 import WeatherSummary from "./components/WeatherSummary";
 import CalendarTimeline from "./components/CalendarTimeline";
 import TravelHint from "./components/TravelHint";
+import Countdown from "./components/Countdown";
 import WorldEconomies from "./components/WorldEconomies";
 import MealPlanner from "./components/MealPlanner";
 import ClientDashboard from "./components/ClientDashboard";
@@ -166,6 +167,7 @@ export default async function Home() {
             zato ne raztegne mreže. */}
         <Box sx={{ gridArea: "side", minWidth: 0, alignSelf: "stretch", position: "relative", minHeight: { lg: 400 } }}>
           <Box sx={{ position: { xs: "static", lg: "absolute" }, inset: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+            <Countdown />
             <TravelHint />
             <Box sx={{ flex: 1, minHeight: 0 }}>
               <CalendarTimeline />
