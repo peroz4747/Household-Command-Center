@@ -120,6 +120,7 @@ const en: Record<MessageKey, string> = {
   "phone.ringError": "Ringing failed: {error}",
   "phone.ringing": "ringing … (up to 2 min)",
   "phone.stop": "Stop ringing",
+  "phone.locate": "Phone location (Google Find My Device)",
   "countdown.title": "Countdown",
   "countdown.manage": "My events",
   "countdown.empty": "No upcoming events.",

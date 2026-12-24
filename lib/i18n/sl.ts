@@ -120,6 +120,7 @@ const sl = {
   "phone.ringError": "Zvonjenje ni uspelo: {error}",
   "phone.ringing": "zvoni … (do 2 min)",
   "phone.stop": "Ustavi zvonjenje",
+  "phone.locate": "Lokacija telefona (Google Poišči napravo)",
   "countdown.title": "Odštevanje",
   "countdown.manage": "Moji dogodki",
   "countdown.empty": "Ni prihajajočih dogodkov.",

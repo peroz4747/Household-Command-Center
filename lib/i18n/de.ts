@@ -120,6 +120,7 @@ const de: Record<MessageKey, string> = {
   "phone.ringError": "Klingeln fehlgeschlagen: {error}",
   "phone.ringing": "klingelt … (bis 2 Min.)",
   "phone.stop": "Klingeln stoppen",
+  "phone.locate": "Standort des Telefons (Google Mein Gerät finden)",
   "countdown.title": "Countdown",
   "countdown.manage": "Meine Termine",
   "countdown.empty": "Keine anstehenden Termine.",

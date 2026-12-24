@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import PhoneAndroidIcon from "@mui/icons-material/PhoneAndroid";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import StopCircleIcon from "@mui/icons-material/StopCircle";
+import PlaceIcon from "@mui/icons-material/Place";
 import { Alert, Box, CircularProgress, IconButton, Snackbar, Tooltip, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import type { PhoneStatus } from "../../lib/phoneFinder";
@@ -63,7 +64,7 @@ export default function PhoneFinder() {
   const label = isRinging
     ? t("phone.ringing")
     : status.home
-    ? t("phone.home")
+    ? `${t("phone.home")}${status.ip ? ` · ${status.ip}` : ""}`
     : status.lastSeen
       ? t("phone.lastSeen", { when: ago(status.lastSeen, t) })
       : t("phone.notSeen");
@@ -80,6 +81,23 @@ export default function PhoneFinder() {
             </Typography>
           </Box>
         </Box>
+        <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+        <Tooltip title={t("phone.locate")}>
+          <IconButton
+            component="a"
+            href="https://www.google.com/android/find"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("phone.locate")}
+            color="primary"
+            sx={(theme) => ({
+              bgcolor: alpha(theme.palette.primary.main, 0.12),
+              "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.24) },
+            })}
+          >
+            <PlaceIcon />
+          </IconButton>
+        </Tooltip>
         {status.canRing && (
           <Tooltip title={t(isRinging ? "phone.stop" : "phone.ring")}>
             <span>
@@ -98,6 +116,7 @@ export default function PhoneFinder() {
             </span>
           </Tooltip>
         )}
+        </Box>
       </Box>
 
       <Snackbar open={Boolean(msg)} autoHideDuration={6000} onClose={() => setMsg(null)}>
