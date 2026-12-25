@@ -21,6 +21,11 @@ export const TARIFFS: Tariff[] = [
     power: [2.67611, 1.0923, 0.28902, 0.02436, 0.00245],
     energy: [0.02217, 0.01998, 0.01717, 0.01805, 0.01299],
   },
+  {
+    validFrom: "2027-01-01",
+    power: [2.26759, 1.86803, 0.68853, 0.17385, 0.00544],
+    energy: [0.02174, 0.02114, 0.01969, 0.01626, 0.01886],
+  },
 ];
 
 export function tariffFor(day: string): Tariff | null {

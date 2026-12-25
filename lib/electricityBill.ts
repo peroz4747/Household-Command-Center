@@ -30,14 +30,27 @@ export const PRICES: Prices[] = [
   },
 ];
 
-/**
- * Dogovorjena (obračunska) moč po blokih ČB1-ČB5 v kW, kadar je Moj Elektro ne vrne.
- * Iz računa za september 2026: ČB2 3,7, ČB3-5 5,2. ČB1 na septembrskem računu ni (nižja sezona);
- * 3,7 kW je vzeto iz postavke SPTE+OVE, ki se obračuna po moči v ČB1.
- */
-export const FALLBACK_AGREED_POWER: { from: string; to: string; kw: [number, number, number, number, number] }[] = [
-  { from: "2026-01-01", to: "2026-12-31", kw: [3.7, 3.7, 5.2, 5.2, 5.2] },
+export type BlockPower = [number, number, number, number, number]; // kW, bloki 1-5
+
+/** Dogovorjena moč po blokih, kadar je Moj Elektro ne vrne (določil distributer 20. 10. 2026). */
+export const FALLBACK_AGREED_POWER: { from: string; to: string; kw: BlockPower }[] = [
+  { from: "2027-01-01", to: "2027-12-31", kw: [5.2, 5.4, 5.8, 5.8, 5.8] },
 ];
+
+const MIN_POWER_KW = 1.9; // minimalna moč merilne točke (Moj Elektro, minimalnaMoc)
+
+/**
+ * Obračunska moč novega uporabnika (Moj Elektro vrne dogovorjene moči 0): dosežena moč v mesecu, tj. najvišja
+ * 15-minutna konica bloka na 0,1 kW, pri čemer višji blok nima manj od prejšnjega (https://www.uro.si/novi-uporabniki).
+ * Preverjeno: konici 3,672 (ČB2) in 5,228 kW (ČB3) v septembru 2026 dasta 3,7 in 5,2 kW z računa.
+ * V nižji sezoni ČB1 ni; dobi moč ČB2, ker se po njej obračuna SPTE+OVE.
+ */
+export function achievedPower(peaks: Partial<Record<Block, number>>): BlockPower {
+  let kw = MIN_POWER_KW;
+  const out = ([1, 2, 3, 4, 5] as Block[]).map((b) => (kw = Math.max(kw, Math.round((peaks[b] ?? 0) * 10) / 10))) as BlockPower;
+  if (peaks[1] === undefined) out[0] = out[1];
+  return out;
+}
 
 export function pricesFor(day: string): Prices | null {
   let found: Prices | null = null;

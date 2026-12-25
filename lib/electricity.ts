@@ -7,7 +7,7 @@
 import storage from "./storage";
 import { billingPeriod, toDateString } from "./billing";
 import { intervalInfo, type Block } from "./networkTariff";
-import { computeBill, FALLBACK_AGREED_POWER, type BillBreakdown } from "./electricityBill";
+import { achievedPower, computeBill, FALLBACK_AGREED_POWER, type BillBreakdown, type BlockPower } from "./electricityBill";
 
 const API_URL = process.env.MOJELEKTRO_API_URL ?? "https://api.informatika.si/mojelektro/v1";
 const REFRESH_MS = 3 * 3600_000; // podatki so dnevni, zato največ vsake 3 ure
@@ -134,7 +134,14 @@ async function resolveRegisters(stored: Stored): Promise<RegisterMap> {
   return result;
 }
 
-type AgreedPower = { from: string; to: string; kw: [number, number, number, number, number] };
+type AgreedPower = { from: string; to: string; kw: BlockPower };
+
+/** Obračunska moč za dan: dogovorjena, če je določena, sicer (nov uporabnik) dosežena v tem mesecu. */
+function billingPower(powers: AgreedPower[], day: string, peaks: Partial<Record<Block, number>>): BlockPower {
+  const covers = (x: AgreedPower) => x.from <= day && day <= x.to;
+  const agreed = powers.find((x) => covers(x) && x.kw.some((kw) => kw > 0)) ?? FALLBACK_AGREED_POWER.find(covers);
+  return agreed?.kw ?? achievedPower(peaks);
+}
 
 /** Veljavne dogovorjene moči merilne točke odjema (OMTO); shranjeno 7 dni. */
 async function agreedPowers(stored: Stored): Promise<AgreedPower[]> {
@@ -248,6 +255,7 @@ async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
   // 15-minutna energija po časovnih blokih (za omrežnino; API dovoli do 35 dni na zahtevo, obdobje ima največ 31).
   const blocksBetween = async (from: string, until: string, endParam: string) => {
     const out: Partial<Record<Block, number>> = {};
+    const peaks: Partial<Record<Block, number>> = {}; // najvišja 15-minutna moč (kW) po blokih
     let any = false;
     try {
       const params = new URLSearchParams({ usagePoint: process.env.MOJELEKTRO_USAGE_POINT!, startTime: from, endTime: endParam });
@@ -261,16 +269,18 @@ async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
           const { day, block } = intervalInfo(new Date(Date.parse(r.timestamp) - 15 * 60_000));
           if (day < from || day > until) continue;
           out[block] = (out[block] ?? 0) + kwh;
+          peaks[block] = Math.max(peaks[block] ?? 0, kwh * 4);
           any = true;
         }
       }
     } catch (e) {
       if (e instanceof MojElektroError && (e.code === "unauthorized" || e.code === "forbidden")) throw e;
     }
-    return any ? out : null;
+    return any ? { kwh: out, peaks } : null;
   };
   // Le dnevi, ki so vključeni tudi v stanja števca (do dataUntil).
-  const byBlock: Partial<Record<Block, number>> = dataUntil ? ((await blocksBetween(periodStart, dataUntil, todayLj)) ?? {}) : {};
+  const blocks = dataUntil ? await blocksBetween(periodStart, dataUntil, todayLj) : null;
+  const byBlock: Partial<Record<Block, number>> = blocks?.kwh ?? {};
   const has15min = Object.keys(byBlock).length > 0;
 
   // Račun po postavkah: doslej (dnevi s podatki) in ocena za cel mesec.
@@ -280,15 +290,11 @@ async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
   const mtKwh = mt?.used ?? null;
   if (dataUntil && has15min && vtKwh !== null && mtKwh !== null) {
     const powers = await agreedPowers(stored);
-    const powerFor = (day: string) => {
-      const p = powers.find((x) => x.from <= day && day <= x.to && x.kw.some((kw) => kw > 0));
-      return (p ?? FALLBACK_AGREED_POWER.find((x) => x.from <= day && day <= x.to))?.kw ?? null;
-    };
     const daysOf = (last: string) => {
       const out = [];
       for (let d = new Date(period.start); toDateString(d) <= last; d.setDate(d.getDate() + 1)) {
         const day = toDateString(d);
-        out.push({ day, daysInMonth: period.totalDays, kw: powerFor(day) });
+        out.push({ day, daysInMonth: period.totalDays, kw: billingPower(powers, day, blocks?.peaks ?? {}) });
       }
       return out;
     };
@@ -312,11 +318,9 @@ async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
       const days = [];
       for (let d = new Date(prev.start); d <= prev.end; d.setDate(d.getDate() + 1)) {
         const day = toDateString(d);
-        const p = powers.find((x) => x.from <= day && day <= x.to && x.kw.some((kw) => kw > 0));
-        const kw = (p ?? FALLBACK_AGREED_POWER.find((x) => x.from <= day && day <= x.to))?.kw ?? null;
-        days.push({ day, daysInMonth: prev.totalDays, kw });
+        days.push({ day, daysInMonth: prev.totalDays, kw: billingPower(powers, day, prevBlocks.peaks) });
       }
-      lastPeriodCostEur = computeBill({ vtKwh: vt.last, mtKwh: mt.last, byBlock: prevBlocks, days })?.total ?? null;
+      lastPeriodCostEur = computeBill({ vtKwh: vt.last, mtKwh: mt.last, byBlock: prevBlocks.kwh, days })?.total ?? null;
     }
   }
   const costEur = bill?.total ?? null;
