@@ -63,7 +63,7 @@ type Stored = {
   error?: ElectricityResponse["error"];
 };
 
-class MojElektroError extends Error {
+export class MojElektroError extends Error {
   constructor(
     public code: ElectricityErrorCode,
     public detail?: string,
@@ -72,12 +72,12 @@ class MojElektroError extends Error {
   }
 }
 
-async function readStored(): Promise<Stored> {
+export async function readStored(): Promise<Stored> {
   const raw = await storage.readItems("electricity");
   return raw && !Array.isArray(raw) ? (raw as Stored) : {};
 }
 
-async function api<T>(path: string, params?: URLSearchParams): Promise<T> {
+export async function api<T>(path: string, params?: URLSearchParams): Promise<T> {
   const url = `${API_URL}${path}${params ? `?${params}` : ""}`;
   const res = await fetch(url, {
     headers: { "X-API-TOKEN": process.env.MOJELEKTRO_API_TOKEN!, accept: "application/json" },
@@ -101,7 +101,7 @@ async function api<T>(path: string, params?: URLSearchParams): Promise<T> {
 }
 
 /** Poišče kode registrov za dnevna stanja delovne energije (prejem) po tarifah. */
-async function resolveRegisters(stored: Stored): Promise<RegisterMap> {
+export async function resolveRegisters(stored: Stored): Promise<RegisterMap> {
   const override = process.env.MOJELEKTRO_READING_TYPES; // npr. "VT=32.0…,MT=32.0…"
   if (override) {
     return Object.fromEntries(
@@ -137,14 +137,14 @@ async function resolveRegisters(stored: Stored): Promise<RegisterMap> {
 type AgreedPower = { from: string; to: string; kw: BlockPower };
 
 /** Obračunska moč za dan: dogovorjena, če je določena, sicer (nov uporabnik) dosežena v tem mesecu. */
-function billingPower(powers: AgreedPower[], day: string, peaks: Partial<Record<Block, number>>): BlockPower {
+export function billingPower(powers: AgreedPower[], day: string, peaks: Partial<Record<Block, number>>): BlockPower {
   const covers = (x: AgreedPower) => x.from <= day && day <= x.to;
   const agreed = powers.find((x) => covers(x) && x.kw.some((kw) => kw > 0)) ?? FALLBACK_AGREED_POWER.find(covers);
   return agreed?.kw ?? achievedPower(peaks);
 }
 
 /** Veljavne dogovorjene moči merilne točke odjema (OMTO); shranjeno 7 dni. */
-async function agreedPowers(stored: Stored): Promise<AgreedPower[]> {
+export async function agreedPowers(stored: Stored): Promise<AgreedPower[]> {
   if (stored.agreedPower && Date.now() - stored.agreedPower.at < READING_TYPES_TTL_MS) return stored.agreedPower.list;
   let list: AgreedPower[] = [];
   try {
@@ -170,12 +170,39 @@ async function agreedPowers(stored: Stored): Promise<AgreedPower[]> {
 type Reading = { day: string; value: number }; // day = datum, ko je stanje zabeleženo (00:00)
 
 /** Lokalni datum (Ljubljana) za časovno značko odčitka. */
-const dayOf = (ts: string) => new Date(ts).toLocaleDateString("sv-SE", { timeZone: TZ });
+export const dayOf = (ts: string) => new Date(ts).toLocaleDateString("sv-SE", { timeZone: TZ });
 
 function stateAt(readings: Reading[], day: string): number | null {
   // Stanje na dan `day` ali prvo kasnejše (če točnega ni).
   const r = readings.find((x) => x.day >= day);
   return r ? r.value : null;
+}
+
+// 15-minutna energija po časovnih blokih (za omrežnino; API dovoli do 35 dni na zahtevo, obdobje ima največ 31).
+export async function blockUsage(from: string, until: string, endParam: string) {
+  const out: Partial<Record<Block, number>> = {};
+  const peaks: Partial<Record<Block, number>> = {}; // najvišja 15-minutna moč (kW) po blokih
+  let any = false;
+  try {
+    const params = new URLSearchParams({ usagePoint: process.env.MOJELEKTRO_USAGE_POINT!, startTime: from, endTime: endParam });
+    params.append("option", `ReadingType=${A_PLUS_15MIN}`);
+    const body = await api<any>("/meter-readings", params);
+    for (const b of body?.intervalBlocks ?? []) {
+      for (const r of b?.intervalReadings ?? []) {
+        const kwh = Number(r.value);
+        if (!Number.isFinite(kwh)) continue;
+        // Časovna značka označuje konec 15-minutnega intervala.
+        const { day, block } = intervalInfo(new Date(Date.parse(r.timestamp) - 15 * 60_000));
+        if (day < from || day > until) continue;
+        out[block] = (out[block] ?? 0) + kwh;
+        peaks[block] = Math.max(peaks[block] ?? 0, kwh * 4);
+        any = true;
+      }
+    }
+  } catch (e) {
+    if (e instanceof MojElektroError && (e.code === "unauthorized" || e.code === "forbidden")) throw e;
+  }
+  return any ? { kwh: out, peaks } : null;
 }
 
 async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
@@ -252,34 +279,8 @@ async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
   }
   const projectedKwh = usedKwh !== null && daysWithData > 0 ? (usedKwh / daysWithData) * period.totalDays : null;
 
-  // 15-minutna energija po časovnih blokih (za omrežnino; API dovoli do 35 dni na zahtevo, obdobje ima največ 31).
-  const blocksBetween = async (from: string, until: string, endParam: string) => {
-    const out: Partial<Record<Block, number>> = {};
-    const peaks: Partial<Record<Block, number>> = {}; // najvišja 15-minutna moč (kW) po blokih
-    let any = false;
-    try {
-      const params = new URLSearchParams({ usagePoint: process.env.MOJELEKTRO_USAGE_POINT!, startTime: from, endTime: endParam });
-      params.append("option", `ReadingType=${A_PLUS_15MIN}`);
-      const body = await api<any>("/meter-readings", params);
-      for (const b of body?.intervalBlocks ?? []) {
-        for (const r of b?.intervalReadings ?? []) {
-          const kwh = Number(r.value);
-          if (!Number.isFinite(kwh)) continue;
-          // Časovna značka označuje konec 15-minutnega intervala.
-          const { day, block } = intervalInfo(new Date(Date.parse(r.timestamp) - 15 * 60_000));
-          if (day < from || day > until) continue;
-          out[block] = (out[block] ?? 0) + kwh;
-          peaks[block] = Math.max(peaks[block] ?? 0, kwh * 4);
-          any = true;
-        }
-      }
-    } catch (e) {
-      if (e instanceof MojElektroError && (e.code === "unauthorized" || e.code === "forbidden")) throw e;
-    }
-    return any ? { kwh: out, peaks } : null;
-  };
   // Le dnevi, ki so vključeni tudi v stanja števca (do dataUntil).
-  const blocks = dataUntil ? await blocksBetween(periodStart, dataUntil, todayLj) : null;
+  const blocks = dataUntil ? await blockUsage(periodStart, dataUntil, todayLj) : null;
   const byBlock: Partial<Record<Block, number>> = blocks?.kwh ?? {};
   const has15min = Object.keys(byBlock).length > 0;
 
@@ -312,7 +313,7 @@ async function fetchElectricity(stored: Stored): Promise<ElectricityData> {
   // Račun za prejšnji mesec (za primerjavo v evrih).
   let lastPeriodCostEur: number | null = null;
   if (vt?.last != null && mt?.last != null) {
-    const prevBlocks = await blocksBetween(prevStart, toDateString(prev.end), periodStart);
+    const prevBlocks = await blockUsage(prevStart, toDateString(prev.end), periodStart);
     if (prevBlocks) {
       const powers = await agreedPowers(stored);
       const days = [];

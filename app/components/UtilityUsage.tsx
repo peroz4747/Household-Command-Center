@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Box, Card, CardContent, Chip, LinearProgress, Tooltip, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Chip, LinearProgress, Tooltip, Typography } from "@mui/material";
+import BarChartIcon from "@mui/icons-material/BarChart";
 import BoltIcon from "@mui/icons-material/Bolt";
+import ElectricityHistoryDialog from "./ElectricityHistoryDialog";
 import TariffChip from "./TariffChip";
 import { useI18n } from "../i18n";
 import { billingPeriod } from "../../lib/billing";
@@ -194,6 +196,7 @@ function Meter({
 export default function UtilityUsage() {
   const [now, setNow] = useState<Date | null>(null);
   const [electricity, setElectricity] = useState<ElectricityResponse | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const { t, locale } = useI18n();
 
   useEffect(() => {
@@ -272,6 +275,12 @@ export default function UtilityUsage() {
             />
           </Box>
         )}
+        {live && (
+          <Button size="small" startIcon={<BarChartIcon />} onClick={() => setHistoryOpen(true)} sx={{ mt: 1.5, ml: -0.5 }}>
+            {t("billing.history.button")}
+          </Button>
+        )}
+        {historyOpen && <ElectricityHistoryDialog open onClose={() => setHistoryOpen(false)} />}
       </CardContent>
     </Card>
   );
